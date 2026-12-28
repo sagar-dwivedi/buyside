@@ -7,22 +7,26 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref_name }}
 
 jobs:
-  android:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  build:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      apk-url: ${{ steps.eas.outputs.apk-url }}
     steps:
-      # Actions are pinned to a commit because this job can publish releases and use the Expo token.
+      # Actions and eas-cli are pinned because this job can use the Expo token.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
       - name: Check that the tag matches the app version
         run: |
           version="v$(jq -r .expo.version app.json)"
@@ -30,11 +34,10 @@ jobs:
             echo "::error::Tag is $GITHUB_REF_NAME but app.json says $version. Update app.json, then tag again."
             exit 1
           fi
-
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
-      - run: bun run check
-
       - name: Build the APK on Expo
+        id: eas
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
@@ -42,16 +45,26 @@ jobs:
             echo "::error::Add a repository secret named EXPO_TOKEN."
             exit 1
           fi
-          bunx eas-cli build --platform android --profile production --non-interactive --wait --json > build.json
+          bunx eas-cli@28.5.0 build --platform android --profile production --non-interactive --wait --json > build.json
           url=$(jq -er '.[0].artifacts | .applicationArchiveUrl // .buildUrl' build.json)
-          curl --fail --location --silent --show-error --output "buyside-$GITHUB_REF_NAME.apk" "$url"
+          echo "apk-url=$url" >> "$GITHUB_OUTPUT"
 
-      - name: Publish the release
+  # A separate job, so a failed upload can be re-run without building again.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Attach the APK to the release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          APK_URL: ${{ needs.build.outputs.apk-url }}
         run: |
           apk="buyside-$GITHUB_REF_NAME.apk"
+          curl --fail --location --silent --show-error --retry 3 --output "$apk" "$APK_URL"
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
           else

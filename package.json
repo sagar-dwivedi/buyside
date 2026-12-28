@@ -43,6 +43,7 @@
     "check": "tsc --noEmit && prettier --check . && expo lint && jest"
   },
   "private": true,
+  "packageManager": "bun@1.5.0",
   "jest": {
     "preset": "jest-expo"
   }
