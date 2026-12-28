@@ -1,5 +1,6 @@
 # Pushing a tag such as v1.0.1 builds the Android app on Expo and attaches the APK to a GitHub release.
-# Needs a repository secret named EXPO_TOKEN: https://expo.dev/settings/access-tokens
+# Needs a secret named EXPO_TOKEN in the `release` environment, which only v* tags can use.
+# Create the token at https://expo.dev/settings/access-tokens
 name: Release
 
 on:
@@ -19,6 +20,7 @@ jobs:
   build:
     needs: check
     runs-on: ubuntu-latest
+    environment: release
     timeout-minutes: 120
     outputs:
       apk-url: ${{ steps.eas.outputs.apk-url }}
@@ -35,6 +37,8 @@ jobs:
             exit 1
           fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true # a tampered cache must not reach the job that holds the token
       - run: bun install --frozen-lockfile
       - name: Build the APK on Expo
         id: eas
@@ -42,7 +46,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::Add a repository secret named EXPO_TOKEN."
+            echo "::error::Add a secret named EXPO_TOKEN to the release environment."
             exit 1
           fi
           bunx eas-cli@28.5.0 build --platform android --profile production --non-interactive --wait --json > build.json
@@ -55,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: write # create the release and upload the APK
     steps:
       - name: Attach the APK to the release
         env:

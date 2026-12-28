@@ -85,7 +85,7 @@ After release, don't change a lesson's `id`, and add new steps at the end. Saved
 1. Update `version` in `app.json` and commit it.
 2. Push a matching tag: `git tag v1.0.1 && git push origin main v1.0.1`.
 
-GitHub Actions then builds the APK on Expo and attaches it to a new release. It needs a repository secret named `EXPO_TOKEN`.
+GitHub Actions then builds the APK on Expo and attaches it to a new release. It needs an `EXPO_TOKEN` secret in the `release` environment: `gh secret set EXPO_TOKEN --env release`.
 
 ## License
 
