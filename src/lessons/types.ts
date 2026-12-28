@@ -7,7 +7,11 @@ export type Quiz = {
   why: string;
 };
 
-export type Block = { kind: 'text'; body: string } | { kind: 'code'; code: string } | Quiz;
+export type Block =
+  | { kind: 'text'; body: string }
+  | { kind: 'code'; code: string }
+  | { kind: 'terms'; items: { term: string; detail: string }[] }
+  | Quiz;
 
 /** One screen of a lesson. */
 export type Step = { title: string; blocks: Block[] };

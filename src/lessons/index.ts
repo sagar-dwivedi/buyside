@@ -1,4 +1,7 @@
+import { firmsAndFees } from './firms-and-fees';
+import { instruments } from './instruments';
 import { positionsAndPnl } from './positions-and-pnl';
+import { securityMaster } from './security-master';
 import type { Lesson } from './types';
 
 const planned = (id: string, title: string, outcome: string): Lesson => ({
@@ -11,9 +14,9 @@ const planned = (id: string, title: string, outcome: string): Lesson => ({
 
 /** In learning order. */
 export const lessons: Lesson[] = [
-  planned('firms-and-fees', 'Firms, roles and fees', 'Know who does what in a fund, and how it gets paid.'),
-  planned('instruments', 'Instruments', 'Separate what a holding is worth from the exposure it creates.'),
-  planned('security-master', 'Security master', 'Identify a security correctly on any date.'),
+  firmsAndFees,
+  instruments,
+  securityMaster,
   planned('orders-and-fills', 'Orders and fills', 'Handle duplicate, late and corrected messages.'),
   planned(
     'allocation-and-settlement',

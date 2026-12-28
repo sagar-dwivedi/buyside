@@ -8,6 +8,7 @@ const light = {
   muted: '#5A665F',
   accent: '#17614A',
   onAccent: '#FFFFFF',
+  ripple: 'rgba(255, 255, 255, 0.25)',
   correct: '#17614A',
   wrong: '#A8321F',
 };
@@ -20,6 +21,7 @@ const dark: typeof light = {
   muted: '#A3B0A8',
   accent: '#7FD1B0',
   onAccent: '#0C2219',
+  ripple: 'rgba(0, 0, 0, 0.18)',
   correct: '#7FD1B0',
   wrong: '#F39A86',
 };

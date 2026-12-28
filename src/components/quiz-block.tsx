@@ -24,6 +24,7 @@ export function QuizBlock({ quiz, picked, onPick }: Props) {
             accessibilityState={{ disabled: answered, selected: index === picked }}
             disabled={answered}
             onPress={() => onPick(index)}
+            android_ripple={{ color: theme.border }}
             style={({ pressed }) => [
               styles.option,
               { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : color },
@@ -58,6 +59,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderWidth: 1.5,
     borderRadius: 10,
+    // Clips the Android ripple to the rounded corners.
+    overflow: 'hidden',
   },
   optionText: { flex: 1, fontSize: 16, lineHeight: 22 },
   mark: { fontSize: 18, fontWeight: '700' },
