@@ -88,7 +88,7 @@ export const instruments: Lesson = {
         },
         {
           kind: 'code',
-          code: '1 index future, multiplier 50, index 6,000\n\nmarket value = $0\nnotional     = 50 × 6,000 = $300,000',
+          code: '1 index future\nmultiplier 50, index at 6,000\n\nmarket value = $0\nnotional     = 50 × 6,000 = $300,000',
         },
         {
           kind: 'quiz',
@@ -108,7 +108,7 @@ export const instruments: Lesson = {
         },
         {
           kind: 'code',
-          code: "function marketValue(i, qty, price) {\n  switch (i.kind) {\n    case 'stock':  return qty * price\n    case 'option': return qty * price * i.multiplier\n    case 'bond':   return qty * i.face * price / 100\n    case 'future': return 0\n  }\n}",
+          code: "function marketValue(i, qty, price) {\n  switch (i.kind) {\n    case 'stock':\n      return qty * price\n    case 'option':\n      return qty * price * i.multiplier\n    case 'bond':\n      return qty * i.face * price / 100\n    case 'future':\n      return 0\n  }\n}",
         },
         {
           kind: 'text',

@@ -28,7 +28,8 @@ export function QuizBlock({ quiz, picked, onPick }: Props) {
                 accessibilityState={{ disabled: answered, selected: index === picked }}
                 disabled={answered}
                 onPress={() => onPick(index)}
-                android_ripple={{ color: theme.border }}
+                // Without this, the press mark stays on top of the result colour.
+                android_ripple={answered ? undefined : { color: theme.border }}
                 style={({ pressed }) => [
                   styles.option,
                   {

@@ -35,7 +35,7 @@ export const reconciliation: Lesson = {
         { kind: 'text', body: 'Reconciliation compares two records. Each difference is called a break.' },
         {
           kind: 'code',
-          code: 'your book    10,000\ncustodian     9,800\n\ntoday’s trades: bought 200, settles tomorrow',
+          code: 'your book    10,000\ncustodian     9,800\n\ntoday: bought 200\n       (settles tomorrow)',
         },
         {
           kind: 'quiz',

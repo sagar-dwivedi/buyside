@@ -24,16 +24,16 @@ export function ContinueCard({ lesson, done }: { lesson: Lesson; done: number })
         android_ripple={{ color: theme.ripple }}
         style={({ pressed }) => [
           styles.card,
-          { backgroundColor: theme.accent },
+          { backgroundColor: theme.card },
           Platform.OS === 'ios' && pressed && styles.pressed,
         ]}
       >
-        <Text style={[styles.action, { color: theme.onAccent }]}>{done === 0 ? 'Start' : 'Continue'}</Text>
-        <Text style={[styles.title, { color: theme.onAccent }]}>{lesson.title}</Text>
-        <Text style={[styles.step, { color: theme.onAccent }]}>
+        <Text style={[styles.action, { color: theme.onCard }]}>{done === 0 ? 'Start' : 'Continue'}</Text>
+        <Text style={[styles.title, { color: theme.onCard }]}>{lesson.title}</Text>
+        <Text style={[styles.step, { color: theme.onCard }]}>
           Step {done + 1}: {lesson.steps[done].title}
         </Text>
-        <ProgressBar done={done} total={total} color={theme.onAccent} trackColor={theme.onAccentTrack} />
+        <ProgressBar done={done} total={total} color={theme.onCard} trackColor={theme.cardTrack} />
       </Pressable>
     </View>
   );

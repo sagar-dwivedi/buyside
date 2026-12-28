@@ -2,12 +2,13 @@ import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router'
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
+import { CodeBlock } from '@/components/code-block';
 import { FooterButton } from '@/components/footer-button';
 import { ProgressBar } from '@/components/progress-bar';
 import { QuizBlock } from '@/components/quiz-block';
 import { findLesson } from '@/lessons';
 import { finishStep } from '@/progress';
-import { mono, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 /** One step of a lesson. Each is its own screen, so the system back gesture returns to the previous one. */
 export default function LessonStep() {
@@ -64,21 +65,16 @@ export default function LessonStep() {
                 </Text>
               );
             case 'code':
-              return (
-                <ScrollView
-                  key={index}
-                  horizontal
-                  style={[styles.code, { backgroundColor: theme.surface, borderColor: theme.border }]}
-                  contentContainerStyle={styles.codeContent}
-                >
-                  <Text style={[styles.codeText, { color: theme.text }]}>{block.code}</Text>
-                </ScrollView>
-              );
+              return <CodeBlock key={index} code={block.code} />;
             case 'terms':
               return (
                 <View key={index} style={styles.terms}>
-                  {block.items.map((item) => (
-                    <View key={item.term} accessible>
+                  {block.items.map((item, itemIndex) => (
+                    <View
+                      key={item.term}
+                      accessible
+                      style={[styles.item, itemIndex > 0 && styles.divided, { borderColor: theme.border }]}
+                    >
                       <Text style={[styles.text, styles.term, { color: theme.text }]}>{item.term}</Text>
                       <Text style={[styles.text, { color: theme.muted }]}>{item.detail}</Text>
                     </View>
@@ -92,8 +88,9 @@ export default function LessonStep() {
       </ScrollView>
       <FooterButton
         label={blocked ? 'Answer to continue' : isLast ? 'Finish lesson' : 'Next'}
-        disabled={blocked}
-        onPress={next}
+        quiet={blocked}
+        // The question can be below the fold, so take the reader to it.
+        onPress={blocked ? () => scroll.current?.scrollToEnd() : next}
       />
     </View>
   );
@@ -105,10 +102,9 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 18 },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   text: { fontSize: 17, lineHeight: 26 },
-  terms: { gap: 16 },
+  terms: { marginVertical: -4 },
+  item: { paddingVertical: 12, gap: 2 },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth },
   term: { fontWeight: '600' },
   missing: { padding: 20 },
-  code: { flexGrow: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12 },
-  codeContent: { padding: 14 },
-  codeText: { fontFamily: mono, fontSize: 14, lineHeight: 21 },
 });

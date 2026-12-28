@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { SectionList, StyleSheet, Text } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ContinueCard } from '@/components/continue-card';
@@ -25,11 +25,22 @@ export default function LessonList() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       ListHeaderComponent={next ? <ContinueCard lesson={next} done={doneIn(next)} /> : undefined}
-      renderSectionHeader={({ section }) => (
-        <Text accessibilityRole="header" style={[styles.section, { color: theme.text }]}>
-          {section.title}
-        </Text>
-      )}
+      renderSectionHeader={({ section }) => {
+        const finished = section.data.filter((lesson) => doneIn(lesson) === lesson.steps.length).length;
+        return (
+          <View
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel={`${section.title}, ${finished} of ${section.data.length} lessons done`}
+            style={styles.section}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>{section.title}</Text>
+            <Text style={[styles.sectionCount, { color: theme.muted }]}>
+              {finished}/{section.data.length}
+            </Text>
+          </View>
+        );
+      }}
       renderItem={({ item: lesson }) => {
         const number = lessons.indexOf(lesson) + 1;
         const total = lesson.steps.length;
@@ -39,7 +50,7 @@ export default function LessonList() {
           <ListRow
             leading={String(number)}
             title={lesson.title}
-            detail={lesson.outcome}
+            detail={done === total ? undefined : lesson.outcome}
             trailing={done === total ? '✓' : done > 0 ? `${done}/${total}` : undefined}
             accessibilityLabel={`${number}. ${lesson.title}, ${status}`}
             onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
@@ -52,11 +63,13 @@ export default function LessonList() {
 
 const styles = StyleSheet.create({
   section: {
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '700',
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 12,
     paddingHorizontal: 20,
     paddingTop: 28,
     paddingBottom: 6,
   },
+  sectionTitle: { flex: 1, fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  sectionCount: { fontSize: 15, lineHeight: 24, fontVariant: ['tabular-nums'] },
 });
