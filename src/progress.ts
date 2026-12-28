@@ -1,8 +1,13 @@
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 
-/** Lesson id → number of steps finished. */
-type Progress = Record<string, number>;
+import type { Lesson } from '@/lessons/types';
+
+/**
+ * Lesson id → number of steps finished, counted from the first.
+ * A step added to the middle of a released lesson shifts this count; add new steps at the end.
+ */
+export type Progress = Record<string, number>;
 
 const KEY = 'progress';
 const listeners = new Set<() => void>();
@@ -21,10 +26,11 @@ function load(): Progress {
   }
 }
 
-export function finishStep(lessonId: string, stepIndex: number) {
+/** Steps count from 1. */
+export function finishStep(lessonId: string, step: number) {
   // Going back over a finished lesson never lowers progress.
-  if ((progress[lessonId] ?? 0) > stepIndex) return;
-  progress = { ...progress, [lessonId]: stepIndex + 1 };
+  if ((progress[lessonId] ?? 0) >= step) return;
+  progress = { ...progress, [lessonId]: step };
   listeners.forEach((listener) => listener());
   try {
     Storage.setItemSync(KEY, JSON.stringify(progress));
@@ -40,6 +46,18 @@ function subscribe(listener: () => void) {
   };
 }
 
+export function getProgress(): Progress {
+  return progress;
+}
+
 export function useProgress(): Progress {
-  return useSyncExternalStore(subscribe, () => progress);
+  return useSyncExternalStore(subscribe, getProgress);
+}
+
+export function stepsDone(progress: Progress, lesson: Lesson): number {
+  return Math.min(progress[lesson.id] ?? 0, lesson.steps.length);
+}
+
+export function isFinished(progress: Progress, lesson: Lesson): boolean {
+  return stepsDone(progress, lesson) === lesson.steps.length;
 }

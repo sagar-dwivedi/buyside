@@ -2,11 +2,11 @@ import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router'
 import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
-import { CodeBlock } from '@/components/code-block';
 import { FooterButton } from '@/components/footer-button';
 import { ProgressBar } from '@/components/progress-bar';
-import { QuizBlock } from '@/components/quiz-block';
+import { StepContent } from '@/components/step-content';
 import { findLesson } from '@/lessons';
+import { stepLink } from '@/links';
 import { finishStep } from '@/progress';
 import { useTheme } from '@/theme';
 
@@ -22,7 +22,7 @@ export default function LessonStep() {
   const number = Number(params.step);
   const step = lesson?.steps[number - 1];
   if (!lesson || !step) {
-    return <Text style={[styles.text, styles.missing, { color: theme.text }]}>This step doesn’t exist.</Text>;
+    return <Text style={[styles.missing, { color: theme.text }]}>This step doesn’t exist.</Text>;
   }
 
   const total = lesson.steps.length;
@@ -32,10 +32,9 @@ export default function LessonStep() {
   function next() {
     // A second tap during the transition must not open the next step twice.
     if (!lesson || !navigation.isFocused()) return;
-    finishStep(lesson.id, number - 1);
+    finishStep(lesson.id, number);
     if (isLast) router.dismissTo('/');
-    else
-      router.push({ pathname: '/lesson/[id]/[step]', params: { id: lesson.id, step: String(number + 1) } });
+    else router.push(stepLink(lesson.id, number + 1));
   }
 
   return (
@@ -56,35 +55,7 @@ export default function LessonStep() {
         <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
           {step.title}
         </Text>
-        {step.blocks.map((block, index) => {
-          switch (block.kind) {
-            case 'text':
-              return (
-                <Text key={index} style={[styles.text, { color: theme.text }]}>
-                  {block.body}
-                </Text>
-              );
-            case 'code':
-              return <CodeBlock key={index} code={block.code} />;
-            case 'terms':
-              return (
-                <View key={index} style={styles.terms}>
-                  {block.items.map((item, itemIndex) => (
-                    <View
-                      key={item.term}
-                      accessible
-                      style={[styles.item, itemIndex > 0 && styles.divided, { borderColor: theme.border }]}
-                    >
-                      <Text style={[styles.text, styles.term, { color: theme.text }]}>{item.term}</Text>
-                      <Text style={[styles.text, { color: theme.muted }]}>{item.detail}</Text>
-                    </View>
-                  ))}
-                </View>
-              );
-            case 'quiz':
-              return <QuizBlock key={index} quiz={block} picked={picked} onPick={setPicked} />;
-          }
-        })}
+        <StepContent blocks={step.blocks} picked={picked} onPick={setPicked} />
       </ScrollView>
       <FooterButton
         label={blocked ? 'Answer to continue' : isLast ? 'Finish lesson' : 'Next'}
@@ -101,10 +72,5 @@ const styles = StyleSheet.create({
   progress: { paddingHorizontal: 20, paddingVertical: 8 },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 18 },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
-  text: { fontSize: 17, lineHeight: 26 },
-  terms: { marginVertical: -4 },
-  item: { paddingVertical: 12, gap: 2 },
-  divided: { borderTopWidth: StyleSheet.hairlineWidth },
-  term: { fontWeight: '600' },
-  missing: { padding: 20 },
+  missing: { fontSize: 17, lineHeight: 26, padding: 20 },
 });

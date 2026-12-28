@@ -5,16 +5,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ContinueCard } from '@/components/continue-card';
 import { ListRow } from '@/components/list-row';
 import { lessons, sections } from '@/lessons';
-import type { Lesson } from '@/lessons/types';
-import { useProgress } from '@/progress';
+import { lessonLink } from '@/links';
+import { isFinished, stepsDone, useProgress } from '@/progress';
 import { useTheme } from '@/theme';
 
 export default function LessonList() {
   const theme = useTheme();
   const progress = useProgress();
   const insets = useSafeAreaInsets();
-  const doneIn = (lesson: Lesson) => Math.min(progress[lesson.id] ?? 0, lesson.steps.length);
-  const next = lessons.find((lesson) => doneIn(lesson) < lesson.steps.length);
+  const next = lessons.find((lesson) => !isFinished(progress, lesson));
 
   return (
     <SectionList
@@ -24,9 +23,9 @@ export default function LessonList() {
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      ListHeaderComponent={next ? <ContinueCard lesson={next} done={doneIn(next)} /> : undefined}
+      ListHeaderComponent={next ? <ContinueCard lesson={next} done={stepsDone(progress, next)} /> : undefined}
       renderSectionHeader={({ section }) => {
-        const finished = section.data.filter((lesson) => doneIn(lesson) === lesson.steps.length).length;
+        const finished = section.data.filter((lesson) => isFinished(progress, lesson)).length;
         return (
           <View
             accessible
@@ -44,7 +43,7 @@ export default function LessonList() {
       renderItem={({ item: lesson }) => {
         const number = lessons.indexOf(lesson) + 1;
         const total = lesson.steps.length;
-        const done = doneIn(lesson);
+        const done = stepsDone(progress, lesson);
         const status = done === total ? 'done' : `${done} of ${total} steps`;
         return (
           <ListRow
@@ -53,7 +52,7 @@ export default function LessonList() {
             detail={done === total ? undefined : lesson.outcome}
             trailing={done === total ? '✓' : done > 0 ? `${done}/${total}` : undefined}
             accessibilityLabel={`${number}. ${lesson.title}, ${status}`}
-            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+            onPress={() => router.push(lessonLink(lesson.id))}
           />
         );
       }}

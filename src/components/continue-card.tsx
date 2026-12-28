@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ProgressBar } from '@/components/progress-bar';
+import { stepLink } from '@/links';
 import type { Lesson } from '@/lessons/types';
 import { useTheme } from '@/theme';
 
@@ -15,12 +16,7 @@ export function ContinueCard({ lesson, done }: { lesson: Lesson; done: number })
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${done === 0 ? 'Start' : 'Continue'} ${lesson.title}, step ${done + 1} of ${total}`}
-        onPress={() =>
-          router.push({
-            pathname: '/lesson/[id]/[step]',
-            params: { id: lesson.id, step: String(done + 1) },
-          })
-        }
+        onPress={() => router.push(stepLink(lesson.id, done + 1))}
         android_ripple={{ color: theme.ripple }}
         style={({ pressed }) => [
           styles.card,

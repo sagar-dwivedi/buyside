@@ -6,6 +6,9 @@ import { useColorScheme } from 'react-native';
 
 import { useTheme } from '@/theme';
 
+// Shows the error with a retry button if a screen crashes, instead of closing the app.
+export { ErrorBoundary } from 'expo-router';
+
 export default function RootLayout() {
   const theme = useTheme();
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;

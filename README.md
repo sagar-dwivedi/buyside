@@ -68,6 +68,7 @@ bun run check   # types, formatting, lint and tests
 | `src/components/` | Quiz, code block, rows and progress bar        |
 | `src/lessons/`    | Lesson content, with the order in `index.ts`   |
 | `src/progress.ts` | Finished steps, saved with `expo-sqlite`       |
+| `src/links.ts`    | Links between screens                          |
 
 Built with Expo SDK 58, Expo Router and TypeScript.
 
@@ -77,7 +78,7 @@ Built with Expo SDK 58, Expo Router and TypeScript.
 2. Give each step at most one quiz, and list at least one source.
 3. Add the lesson to a section in `src/lessons/index.ts`.
 
-Don't change a lesson's `id` after release, because saved progress depends on it.
+After release, don't change a lesson's `id`, and add new steps at the end. Saved progress depends on both.
 
 ### Release a version
 

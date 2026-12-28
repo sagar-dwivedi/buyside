@@ -5,7 +5,8 @@ import { FooterButton } from '@/components/footer-button';
 import { ListRow } from '@/components/list-row';
 import { ProgressBar } from '@/components/progress-bar';
 import { findLesson } from '@/lessons';
-import { useProgress } from '@/progress';
+import { stepLink } from '@/links';
+import { stepsDone, useProgress } from '@/progress';
 import { useTheme } from '@/theme';
 
 export default function LessonOverview() {
@@ -19,9 +20,8 @@ export default function LessonOverview() {
   }
 
   const total = lesson.steps.length;
-  const done = Math.min(progress[lesson.id] ?? 0, total);
-  const openStep = (step: number) =>
-    router.push({ pathname: '/lesson/[id]/[step]', params: { id: lesson.id, step: String(step) } });
+  const done = stepsDone(progress, lesson);
+  const openStep = (step: number) => router.push(stepLink(lesson.id, step));
 
   return (
     <View style={styles.screen}>
