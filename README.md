@@ -79,6 +79,13 @@ Built with Expo SDK 58, Expo Router and TypeScript.
 
 Don't change a lesson's `id` after release, because saved progress depends on it.
 
+### Release a version
+
+1. Update `version` in `app.json` and commit it.
+2. Push a matching tag: `git tag v1.0.1 && git push origin main v1.0.1`.
+
+GitHub Actions then builds the APK on Expo and attaches it to a new release. It needs a repository secret named `EXPO_TOKEN`.
+
 ## License
 
 [MIT](LICENSE)
