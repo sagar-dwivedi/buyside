@@ -1,98 +1,60 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { lessons } from '@/lessons';
+import { useProgress } from '@/progress';
+import { useTheme } from '@/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function LessonList() {
+  const theme = useTheme();
+  const progress = useProgress();
+  const insets = useSafeAreaInsets();
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <FlatList
+      data={lessons}
+      keyExtractor={(lesson) => lesson.id}
+      extraData={progress}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
+      renderItem={({ item: lesson, index }) => {
+        const total = lesson.steps.length;
+        const done = Math.min(progress[lesson.id] ?? 0, total);
+        const status =
+          total === 0 ? 'Not written yet' : done === total ? 'Done' : `${done} of ${total} steps`;
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: total === 0 }}
+            disabled={total === 0}
+            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+            style={({ pressed }) => [styles.row, { borderColor: theme.border }, pressed && styles.pressed]}
+          >
+            <Text style={[styles.number, { color: total === 0 ? theme.muted : theme.accent }]}>
+              {index + 1}
+            </Text>
+            <View style={styles.body}>
+              <Text style={[styles.title, { color: total === 0 ? theme.muted : theme.text }]}>
+                {lesson.title}
+              </Text>
+              <Text style={[styles.outcome, { color: theme.muted }]}>{lesson.outcome}</Text>
+              <Text style={[styles.status, { color: total === 0 ? theme.muted : theme.accent }]}>
+                {status}
+              </Text>
+            </View>
+          </Pressable>
+        );
+      }}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  row: { flexDirection: 'row', gap: 16, paddingVertical: 18, borderBottomWidth: StyleSheet.hairlineWidth },
+  pressed: { opacity: 0.6 },
+  number: { minWidth: 20, fontSize: 18, lineHeight: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  body: { flex: 1, gap: 4 },
+  title: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
+  outcome: { fontSize: 15, lineHeight: 21 },
+  status: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
 });
