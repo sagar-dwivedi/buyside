@@ -8,9 +8,12 @@ const light = {
   muted: '#5A665F',
   accent: '#17614A',
   onAccent: '#FFFFFF',
+  onAccentTrack: 'rgba(255, 255, 255, 0.3)',
   ripple: 'rgba(255, 255, 255, 0.25)',
   correct: '#17614A',
+  correctTint: '#E3F0EA',
   wrong: '#A8321F',
+  wrongTint: '#FAE9E5',
 };
 
 const dark: typeof light = {
@@ -21,9 +24,12 @@ const dark: typeof light = {
   muted: '#A3B0A8',
   accent: '#7FD1B0',
   onAccent: '#0C2219',
+  onAccentTrack: 'rgba(12, 34, 25, 0.25)',
   ripple: 'rgba(0, 0, 0, 0.18)',
   correct: '#7FD1B0',
+  correctTint: '#19332A',
   wrong: '#F39A86',
+  wrongTint: '#3A211C',
 };
 
 export function useTheme() {

@@ -3,22 +3,37 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@/theme';
 
 type Props = {
-  leading: string;
+  leading?: string;
   title: string;
   detail?: string;
-  status?: string;
+  /** Short state shown at the end of the row, such as "2/5". */
+  trailing?: string;
+  /** Draws attention to the row to open next. */
+  highlighted?: boolean;
   disabled?: boolean;
+  role?: 'button' | 'link';
+  accessibilityLabel?: string;
   onPress: () => void;
 };
 
-/** A full-width row that opens another screen, with each platform's own press feedback. */
-export function ListRow({ leading, title, detail, status, disabled = false, onPress }: Props) {
+/** A full-width row that opens something, with each platform's own press feedback. */
+export function ListRow({
+  leading,
+  title,
+  detail,
+  trailing,
+  highlighted = false,
+  disabled = false,
+  role = 'button',
+  accessibilityLabel,
+  onPress,
+}: Props) {
   const theme = useTheme();
-  const accent = disabled ? theme.muted : theme.accent;
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -28,13 +43,25 @@ export function ListRow({ leading, title, detail, status, disabled = false, onPr
         Platform.OS === 'ios' && pressed && { backgroundColor: theme.border },
       ]}
     >
-      <Text style={[styles.leading, { color: accent }]}>{leading}</Text>
+      {leading !== undefined && (
+        <Text style={[styles.leading, { color: disabled ? theme.muted : theme.accent }]}>{leading}</Text>
+      )}
       <View style={styles.body}>
-        <Text style={[styles.title, { color: disabled ? theme.muted : theme.text }]}>{title}</Text>
+        <Text
+          style={[
+            styles.title,
+            highlighted && styles.highlighted,
+            { color: disabled ? theme.muted : theme.text },
+          ]}
+        >
+          {title}
+        </Text>
         {detail && <Text style={[styles.detail, { color: theme.muted }]}>{detail}</Text>}
-        {status && <Text style={[styles.status, { color: accent }]}>{status}</Text>}
       </View>
-      {Platform.OS === 'ios' && !disabled && (
+      {trailing && (
+        <Text style={[styles.trailing, { color: disabled ? theme.muted : theme.accent }]}>{trailing}</Text>
+      )}
+      {Platform.OS === 'ios' && !disabled && role === 'button' && (
         <Text accessible={false} style={[styles.chevron, { color: theme.muted }]}>
           ›
         </Text>
@@ -43,18 +70,20 @@ export function ListRow({ leading, title, detail, status, disabled = false, onPr
   );
 }
 
-export function RowSeparator() {
-  const theme = useTheme();
-  return <View style={[styles.separator, { backgroundColor: theme.border }]} />;
-}
-
 const styles = StyleSheet.create({
-  row: { minHeight: 56, flexDirection: 'row', gap: 16, paddingHorizontal: 20, paddingVertical: 16 },
-  leading: { minWidth: 22, fontSize: 18, lineHeight: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  body: { flex: 1, gap: 4 },
-  title: { fontSize: 18, lineHeight: 24, fontWeight: '600' },
+  row: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
+  },
+  leading: { width: 24, fontSize: 16, lineHeight: 24, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  body: { flex: 1, gap: 2 },
+  title: { fontSize: 17, lineHeight: 24, fontWeight: '500' },
+  highlighted: { fontWeight: '700' },
   detail: { fontSize: 15, lineHeight: 21 },
-  status: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
-  chevron: { alignSelf: 'center', fontSize: 24, lineHeight: 28 },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: 58 },
+  trailing: { fontSize: 15, lineHeight: 24, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  chevron: { fontSize: 22, lineHeight: 24 },
 });

@@ -1,63 +1,42 @@
+import { allocationAndSettlement } from './allocation-and-settlement';
+import { capstone } from './capstone';
+import { corporateActionsAndFx } from './corporate-actions-and-fx';
 import { firmsAndFees } from './firms-and-fees';
 import { instruments } from './instruments';
+import { navAndReturns } from './nav-and-returns';
+import { ordersAndFills } from './orders-and-fills';
+import { pointInTimeData } from './point-in-time-data';
 import { positionsAndPnl } from './positions-and-pnl';
+import { reconciliation } from './reconciliation';
+import { regulationAndRecords } from './regulation-and-records';
+import { riskAndPerformance } from './risk-and-performance';
 import { securityMaster } from './security-master';
+import { sizingAndLimits } from './sizing-and-limits';
+import { statementsAndValuation } from './statements-and-valuation';
 import type { Lesson } from './types';
 
-const planned = (id: string, title: string, outcome: string): Lesson => ({
-  id,
-  title,
-  outcome,
-  steps: [],
-  sources: [],
-});
-
 /** In learning order. */
-export const lessons: Lesson[] = [
-  firmsAndFees,
-  instruments,
-  securityMaster,
-  planned('orders-and-fills', 'Orders and fills', 'Handle duplicate, late and corrected messages.'),
-  planned(
-    'allocation-and-settlement',
-    'Allocation and settlement',
-    'Split a block trade across funds and date its settlement.',
-  ),
-  positionsAndPnl,
-  planned(
-    'corporate-actions-and-fx',
-    'Corporate actions and FX',
-    'Apply splits, dividends and currency moves without creating fake P&L.',
-  ),
-  planned('nav-and-returns', 'NAV and returns', 'Calculate what a fund is worth and how it performed.'),
-  planned(
-    'reconciliation',
-    'Books and reconciliation',
-    'Explain why two records of the same position disagree.',
-  ),
-  planned('point-in-time-data', 'Point-in-time data', 'Query only what was known on a given date.'),
-  planned(
-    'statements-and-valuation',
-    'Statements and valuation',
-    'Read a discounted cash flow model critically.',
-  ),
-  planned(
-    'sizing-and-limits',
-    'Sizing, exposure and limits',
-    'Turn a view into an order that passes its checks.',
-  ),
-  planned(
-    'risk-and-performance',
-    'Risk, performance and attribution',
-    'Say what a risk number shows, and what it can’t.',
-  ),
-  planned('regulation-and-records', 'Regulation and records', 'Separate rules in force from proposals.'),
-  planned(
-    'capstone',
-    'Capstone: a mini portfolio system',
-    'Trace one idea from research to a reconciled NAV.',
-  ),
+export const sections: { title: string; data: Lesson[] }[] = [
+  { title: 'Foundations', data: [firmsAndFees, instruments, securityMaster] },
+  {
+    title: 'From order to fund value',
+    data: [
+      ordersAndFills,
+      allocationAndSettlement,
+      positionsAndPnl,
+      corporateActionsAndFx,
+      navAndReturns,
+      reconciliation,
+    ],
+  },
+  {
+    title: 'From idea to portfolio',
+    data: [pointInTimeData, statementsAndValuation, sizingAndLimits, riskAndPerformance],
+  },
+  { title: 'Putting it together', data: [regulationAndRecords, capstone] },
 ];
+
+export const lessons = sections.flatMap((section) => section.data);
 
 export function findLesson(id: string): Lesson | undefined {
   return lessons.find((lesson) => lesson.id === id);

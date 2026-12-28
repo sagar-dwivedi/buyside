@@ -23,7 +23,6 @@ export type Lesson = {
   id: string;
   title: string;
   outcome: string;
-  /** Empty until the lesson is written. */
   steps: Step[];
   sources: Source[];
 };

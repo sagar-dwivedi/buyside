@@ -4,11 +4,10 @@ test('lesson ids are unique', () => {
   expect(new Set(lessons.map((lesson) => lesson.id)).size).toBe(lessons.length);
 });
 
-const written = lessons.filter((lesson) => lesson.steps.length > 0);
-
-test.each(written.map((lesson) => [lesson.id, lesson] as const))(
+test.each(lessons.map((lesson) => [lesson.id, lesson] as const))(
   '%s has sources and valid quizzes',
   (_, lesson) => {
+    expect(lesson.steps.length).toBeGreaterThan(0);
     expect(lesson.sources.length).toBeGreaterThan(0);
     for (const step of lesson.steps) {
       // The lesson screen tracks a single answer per step.

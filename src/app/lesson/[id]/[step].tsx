@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { FooterButton } from '@/components/footer-button';
+import { ProgressBar } from '@/components/progress-bar';
 import { QuizBlock } from '@/components/quiz-block';
 import { findLesson } from '@/lessons';
 import { finishStep } from '@/progress';
@@ -39,6 +40,9 @@ export default function LessonStep() {
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: `${number} of ${total}` }} />
+      <View style={styles.progress}>
+        <ProgressBar done={number} total={total} />
+      </View>
       <ScrollView
         ref={scroll}
         contentInsetAdjustmentBehavior="automatic"
@@ -97,13 +101,14 @@ export default function LessonStep() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 20, gap: 16 },
+  progress: { paddingHorizontal: 20, paddingVertical: 8 },
+  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28, gap: 18 },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   text: { fontSize: 17, lineHeight: 26 },
-  terms: { gap: 12 },
+  terms: { gap: 16 },
   term: { fontWeight: '600' },
   missing: { padding: 20 },
-  code: { flexGrow: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 10 },
+  code: { flexGrow: 0, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12 },
   codeContent: { padding: 14 },
   codeText: { fontFamily: mono, fontSize: 14, lineHeight: 21 },
 });

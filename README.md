@@ -12,4 +12,4 @@ bun run check     # types, formatting, lint and tests
 - `src/lessons/`: lesson content, in learning order in `index.ts`
 - `src/progress.ts`: finished steps, saved on the device
 
-To add a lesson, write its steps and sources in a file under `src/lessons/`, then replace its `planned(...)` entry in `index.ts`.
+To add a lesson, write its steps and sources in a file under `src/lessons/`, then add it to a section in `index.ts`.
