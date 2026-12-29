@@ -1,16 +1,37 @@
-<img src="docs/banner.png" alt="Buyside: how hedge funds and asset managers work, for software engineers">
+<p align="center">
+  <img src="docs/banner.png" alt="Buyside: how hedge funds and asset managers work, for software engineers">
+</p>
 
-# Buyside
+<h1 align="center">Buyside</h1>
 
-[![Release](https://img.shields.io/github/v/release/sagar-dwivedi/buyside?color=17614A)](https://github.com/sagar-dwivedi/buyside/releases/latest)
-[![Check](https://github.com/sagar-dwivedi/buyside/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/sagar-dwivedi/buyside/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-17614A)](LICENSE)
+<p align="center">
+  A mobile course that teaches software engineers how hedge funds and asset managers work.
+</p>
 
-A mobile app that teaches software engineers how the buy side works: the hedge funds and asset managers that invest money, and the systems that keep track of it.
+<p align="center">
+  <a href="https://github.com/sagar-dwivedi/buyside/releases/latest"><img src="https://img.shields.io/github/v/release/sagar-dwivedi/buyside?color=17614A" alt="Latest release"></a>
+  <a href="https://github.com/sagar-dwivedi/buyside/actions/workflows/check.yml"><img src="https://github.com/sagar-dwivedi/buyside/actions/workflows/check.yml/badge.svg?branch=main" alt="Check status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17614A" alt="MIT license"></a>
+</p>
 
-You don't need a finance background. Each lesson explains one idea in plain words, works through it with real numbers or code, then asks you to predict a result, find a bug or choose a design.
+<p align="center">
+  <a href="https://github.com/sagar-dwivedi/buyside/releases/latest"><b>Download for Android</b></a> ·
+  <a href="#curriculum">Curriculum</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#development">Development</a>
+</p>
 
-**[Download the Android app](https://github.com/sagar-dwivedi/buyside/releases/latest)** or [run it from source](#run-it).
+## Overview
+
+The buy side is the part of finance that invests money: hedge funds, asset managers and the systems that keep track of what they own. Buyside explains it from an engineer's point of view, through data models, edge cases and worked numbers. No finance background is needed.
+
+- **Learn by doing.** Every step ends with a quiz: predict a result, find a bug or choose a design.
+- **Real numbers and code.** Ideas are worked through with trades, tables and queries.
+- **Sourced.** Every lesson lists the references behind it.
+- **Offline and private.** No account and no server. Progress stays on the device.
+- **Light and dark mode.** The app follows the system setting.
+
+## Screenshots
 
 | Lessons                                                                                 | Overview                                                                                      | Step                                                                                     |
 | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -21,11 +42,11 @@ You don't need a finance background. Each lesson explains one idea in plain word
 1. On your phone, download the `.apk` file from the [latest release](https://github.com/sagar-dwivedi/buyside/releases/latest).
 2. Open it. Android will ask you to allow installs from your browser or file manager, because the app is not on Google Play.
 
-It works offline, with no account. Your progress stays on the phone.
+There is no iOS release yet.
 
-## What you'll learn
+## Curriculum
 
-15 short lessons, in order:
+15 lessons in four sections, meant to be taken in order.
 
 | Lesson                                | What you'll be able to do                                                                 |
 | ------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -49,8 +70,6 @@ It works offline, with no account. Your progress stays on the phone.
 | 14. Regulation and records            | Separate rules in force from proposals.                                                   |
 | 15. Capstone: a mini portfolio system | Trace one idea from research to a reconciled NAV.                                         |
 
-Every lesson lists its sources. Companies such as Acme, and the trades and code, are made up for teaching. Rules are mainly for the US and were checked on 29 December 2026, so look up the current ones before relying on them. Nothing here is investment advice.
-
 ## Run it
 
 You need [Bun](https://bun.sh) and either an Android emulator or a phone with [Expo Go](https://expo.dev/go).
@@ -64,11 +83,17 @@ bun run start
 
 Press `a` to open the Android emulator, or scan the QR code with your phone. The app has been tested on Android, but not yet on iOS.
 
-## Work on it
+## Development
 
-```bash
-bun run check   # types, formatting, lint and tests
-```
+Built with [Expo](https://expo.dev) SDK 58, React Native, Expo Router and TypeScript.
+
+| Command          | What it does                                |
+| ---------------- | ------------------------------------------- |
+| `bun run start`  | Start the development server                |
+| `bun run check`  | Check types, formatting and lint, then test |
+| `bun run format` | Format every file with Prettier             |
+
+### Project structure
 
 | Path              | What's there                                   |
 | ----------------- | ---------------------------------------------- |
@@ -77,8 +102,6 @@ bun run check   # types, formatting, lint and tests
 | `src/lessons/`    | Lesson content, with the order in `index.ts`   |
 | `src/progress.ts` | Finished steps, saved with `expo-sqlite`       |
 | `src/links.ts`    | Links between screens                          |
-
-Built with Expo SDK 58, Expo Router and TypeScript.
 
 ### Add a lesson
 
@@ -91,10 +114,18 @@ After release, don't change a lesson's `id`, and add new steps at the end. Saved
 ### Release a version
 
 1. Update `version` in `app.json` and commit it.
-2. Push a matching tag: `git tag v1.0.1 && git push origin main v1.0.1`.
+2. Push a matching tag: `git tag v1.2.3 && git push origin main v1.2.3`.
 
-GitHub Actions then builds the APK on Expo and attaches it to a new release. It needs an `EXPO_TOKEN` secret in the `release` environment: `gh secret set EXPO_TOKEN --env release`.
+GitHub Actions runs the checks, builds the APK on Expo and attaches it to a new release. It needs an `EXPO_TOKEN` secret in the `release` environment: `gh secret set EXPO_TOKEN --env release`.
+
+## Contributing
+
+Corrections are welcome, especially to the finance content. [Open an issue](https://github.com/sagar-dwivedi/buyside/issues) with a source, or send a pull request that passes `bun run check`.
+
+## Disclaimer
+
+Buyside is for education and is not investment advice. Companies such as Acme, and the trades and code, are made up for teaching. Rules are mainly for the US and were checked on 29 December 2026, so look up the current ones before relying on them.
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).
